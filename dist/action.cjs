@@ -30797,7 +30797,8 @@ var POSTMAN_ENDPOINT_PROFILES = {
 var EU_PROD_ENDPOINTS = {
   apiBaseUrl: "https://api.eu.postman.com",
   bifrostBaseUrl: "https://bifrost-premium-https.gw.eu.postman.com",
-  iapubBaseUrl: "https://iapub.eu.postman.co"
+  iapubBaseUrl: "https://iapub.eu.postman.co",
+  observabilityBaseUrl: "https://api.observability.eu.postman.com"
 };
 function parsePostmanRegion(value) {
   const normalized = String(value || "us").trim().toLowerCase();

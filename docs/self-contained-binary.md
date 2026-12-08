@@ -63,18 +63,18 @@ The plain-env fallback (3) is what makes Jenkins [`withCredentials`](https://www
 
 Because the access token is a short-lived human-user session token that cannot be re-minted, obtain it out of band, store both credentials in your CI secret store, and run the job promptly. See [Credentials and Identity](credentials.md) for how to obtain the access token and for the `create-api-key` opt-in.
 
-Mint region only affects the public API host — pass `--postman-region us` (default) or `--postman-region eu` for [EU data residency](https://learning.postman.com/docs/administration/enterprise/about-eu-data-residency/). Credentials issued in one region are not valid against the other.
+Pass `--postman-region us` (default) or `--postman-region eu` for [EU data residency](https://learning.postman.com/docs/administration/enterprise/about-eu-data-residency/). EU runs an isolated stack across the API, Bifrost, iapub, and observability hosts — credentials issued in one region are not valid against the other.
 
 ## Network requirements
 
-The binary bundles its runtime, but the linking run is an online operation. The agent needs outbound access (direct or via an HTTP/HTTPS proxy) to Postman for the entire run. On agents that enforce an outbound allowlist, allow **all** of the following (prod defaults). The region only changes the API host; the Bifrost, iapub, and observability hosts are the same for US and EU:
+The binary bundles its runtime, but the linking run is an online operation. The agent needs outbound access (direct or via an HTTP/HTTPS proxy) to Postman for the entire run. On agents that enforce an outbound allowlist, allow **all** of the following for your region (prod defaults):
 
 | Host | Purpose |
 | --- | --- |
 | `api.getpostman.com` (US) / `api.eu.postman.com` (EU) | Public API — human-user PMAK validation (`GET /me`) and API-key operations |
-| `bifrost-premium-https-v4.gw.postman.com` | Bifrost proxy (`/ws/proxy`) — discovered-service resolution, workspace/repo linking, Bifrost API-key creation |
-| `iapub.postman.co` | Session identity preflight (`/api/sessions/current`) |
-| `api.observability.postman.com` | Observability API — Insights application binding (list/create applications) |
+| `bifrost-premium-https-v4.gw.postman.com` (US) / `bifrost-premium-https.gw.eu.postman.com` (EU) | Bifrost proxy (`/ws/proxy`) — discovered-service resolution, workspace/repo linking, Bifrost API-key creation |
+| `iapub.postman.co` (US) / `iapub.eu.postman.co` (EU) | Session identity preflight (`/api/sessions/current`) |
+| `api.observability.postman.com` (US) / `api.observability.eu.postman.com` (EU) | Observability API — Insights application binding (list/create applications) |
 
 Allowlisting only the API host is **not** enough: the Bifrost linking, identity preflight, and observability binding will all fail even though PMAK validation succeeds. This action makes no runtime tool downloads. (On `postman-stack=beta` the API, Bifrost, and observability hosts change to their `-beta` equivalents; `iapub.postman.co` is unchanged.)
 

@@ -154,12 +154,18 @@ describe('action contract', () => {
     expect(eu.postmanApiBase).toBe('https://api.eu.postman.com');
     expect(eu.postmanBifrostBase).toBe('https://bifrost-premium-https.gw.eu.postman.com');
     expect(eu.postmanIapubBase).toBe('https://iapub.eu.postman.co');
+    expect(eu.postmanObservabilityBase).toBe('https://api.observability.eu.postman.com');
   });
 
   it('keeps every credential-bearing host off the US stack for region eu', () => {
     const eu = resolvePostmanEndpointProfile('prod', 'eu');
     const us = resolvePostmanEndpointProfile('prod', 'us');
-    for (const key of ['apiBaseUrl', 'bifrostBaseUrl', 'iapubBaseUrl'] as const) {
+    for (const key of [
+      'apiBaseUrl',
+      'bifrostBaseUrl',
+      'iapubBaseUrl',
+      'observabilityBaseUrl'
+    ] as const) {
       expect(eu[key], key).not.toBe(us[key]);
     }
   });
