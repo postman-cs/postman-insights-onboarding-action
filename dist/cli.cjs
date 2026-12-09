@@ -30615,56 +30615,99 @@ var SAFE_READ_RETRY = {
   shouldRetry: shouldRetryReadError
 };
 
-// src/lib/postman/base-urls.ts
-var POSTMAN_ENDPOINT_PROFILES = {
-  prod: {
-    apiBaseUrl: "https://api.getpostman.com",
-    bifrostBaseUrl: "https://bifrost-premium-https-v4.gw.postman.com",
-    iapubBaseUrl: "https://iapub.postman.co",
-    observabilityBaseUrl: "https://api.observability.postman.com",
-    observabilityEnv: "production"
-  },
-  beta: {
-    apiBaseUrl: "https://api.getpostman-beta.com",
-    bifrostBaseUrl: "https://bifrost-https-v4.gw.postman-beta.com",
-    iapubBaseUrl: "https://iapub.postman.co",
-    observabilityBaseUrl: "https://api.observability.postman-beta.com",
-    observabilityEnv: "beta"
-  }
-};
-var EU_PROD_ENDPOINTS = {
+// node_modules/@postman-cs/automation-core/dist/http/endpoints.js
+var PROD_US_ENDPOINTS = Object.freeze({
+  apiBaseUrl: "https://api.getpostman.com",
+  iapubBaseUrl: "https://iapub.postman.co",
+  bifrostBaseUrl: "https://bifrost-premium-https-v4.gw.postman.com",
+  fallbackBaseUrl: "https://go.postman.co/_api",
+  gatewayBaseUrl: "https://gateway.postman.com",
+  webBaseUrl: "https://go.postman.co",
+  observabilityBaseUrl: "https://api.observability.postman.com",
+  observabilityEnv: "production",
+  cliInstallUrl: "https://dl-cli.pstmn.io/install/unix.sh",
+  cliWindowsInstallUrl: "https://dl-cli.pstmn.io/install/win64.ps1",
+  appVersionBaseUrl: "https://dl.pstmn.io"
+});
+var PROD_EU_ENDPOINTS = Object.freeze({
   apiBaseUrl: "https://api.eu.postman.com",
-  bifrostBaseUrl: "https://bifrost-premium-https.gw.eu.postman.com",
   iapubBaseUrl: "https://iapub.eu.postman.co",
-  observabilityBaseUrl: "https://api.observability.eu.postman.com"
-};
+  bifrostBaseUrl: "https://bifrost-premium-https.gw.eu.postman.com",
+  fallbackBaseUrl: "https://go.eu.postman.co/_api",
+  gatewayBaseUrl: "https://gateway.eu.postman.com",
+  webBaseUrl: "https://go.eu.postman.co",
+  observabilityBaseUrl: "https://api.observability.eu.postman.com",
+  observabilityEnv: "production",
+  cliInstallUrl: "https://dl-cli.pstmn.io/install/unix.sh",
+  cliWindowsInstallUrl: "https://dl-cli.pstmn.io/install/win64.ps1",
+  appVersionBaseUrl: "https://dl.pstmn.io"
+});
+var BETA_US_ENDPOINTS = Object.freeze({
+  apiBaseUrl: "https://api.getpostman-beta.com",
+  iapubBaseUrl: "https://iapub.postman.co",
+  bifrostBaseUrl: "https://bifrost-https-v4.gw.postman-beta.com",
+  fallbackBaseUrl: "https://go.postman-beta.co/_api",
+  gatewayBaseUrl: "https://gateway.postman-beta.com",
+  webBaseUrl: "https://go.postman-beta.co",
+  observabilityBaseUrl: "https://api.observability.postman-beta.com",
+  observabilityEnv: "beta",
+  cliInstallUrl: "https://dl-cli.pstmn-beta.io/install/unix.sh",
+  cliWindowsInstallUrl: "https://dl-cli.pstmn-beta.io/install/win64.ps1",
+  appVersionBaseUrl: "https://dl.pstmn.io"
+});
+var POSTMAN_ENDPOINTS = Object.freeze({
+  prod: Object.freeze({
+    us: PROD_US_ENDPOINTS,
+    eu: PROD_EU_ENDPOINTS
+  }),
+  beta: Object.freeze({
+    us: BETA_US_ENDPOINTS
+  })
+});
 function parsePostmanRegion(value) {
   const normalized = String(value || "us").trim().toLowerCase();
   if (normalized === "us" || normalized === "eu") {
     return normalized;
   }
-  throw new Error(
-    `Unsupported postman-region "${toOneLine(value)}". Supported values: us, eu`
-  );
+  throw new Error(`Unsupported postman-region "${toOneLine2(String(value ?? ""))}". Supported values: us, eu`);
 }
 function parsePostmanStack(value) {
   const normalized = String(value || "prod").trim().toLowerCase();
   if (normalized === "prod" || normalized === "beta") {
     return normalized;
   }
-  throw new Error(
-    `Unsupported postman-stack "${toOneLine(value)}". Supported values: prod, beta`
-  );
+  throw new Error(`Unsupported postman-stack "${toOneLine2(String(value ?? ""))}". Supported values: prod, beta`);
 }
-function resolvePostmanEndpointProfile(stack, region = "us") {
-  if (stack === "beta" && region !== "us") {
+function resolvePostmanEndpoints(stack = "prod", region = "us") {
+  const normalizedStack = parsePostmanStack(stack);
+  const normalizedRegion = parsePostmanRegion(region);
+  if (normalizedStack === "beta" && normalizedRegion !== "us") {
     throw new Error("postman-region=eu is only supported with postman-stack=prod");
   }
-  const profile = POSTMAN_ENDPOINT_PROFILES[stack];
-  if (region === "eu") {
-    return { ...profile, ...EU_PROD_ENDPOINTS };
-  }
-  return profile;
+  const entry = normalizedStack === "beta" ? POSTMAN_ENDPOINTS.beta.us : POSTMAN_ENDPOINTS.prod[normalizedRegion];
+  return { ...entry };
+}
+
+// node_modules/@postman-cs/automation-core/dist/http/gateway-client.js
+var DEFAULT_POSTMAN_BIFROST_BASE_URL = POSTMAN_ENDPOINTS.prod.us.bifrostBaseUrl;
+
+// src/lib/postman/base-urls.ts
+function projectEndpointProfile(stack, region = "us") {
+  const endpoints = resolvePostmanEndpoints(stack, region);
+  return {
+    apiBaseUrl: endpoints.apiBaseUrl,
+    bifrostBaseUrl: endpoints.bifrostBaseUrl,
+    iapubBaseUrl: endpoints.iapubBaseUrl,
+    observabilityBaseUrl: endpoints.observabilityBaseUrl,
+    observabilityEnv: endpoints.observabilityEnv
+  };
+}
+var POSTMAN_ENDPOINT_PROFILES = {
+  prod: projectEndpointProfile("prod", "us"),
+  beta: projectEndpointProfile("beta", "us")
+};
+function resolvePostmanEndpointProfile(stack, region = "us") {
+  return projectEndpointProfile(stack, region);
 }
 
 // src/lib/postman/token-provider.ts

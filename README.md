@@ -211,7 +211,7 @@ Credentials resolve from a flag, the `INPUT_*` env var, or a plain `POSTMAN_ACCE
 | `service-not-found-policy` | Behavior when the discovered service is absent after polling. fail (default) aborts full linking; warn returns status=not-found without writes. Supported values: fail, warn. | No | `fail` |
 | `poll-timeout-seconds` | Maximum seconds to wait for the service to appear in the discovered list | No | `120` |
 | `poll-interval-seconds` | Seconds between discovery polling attempts | No | `10` |
-| `postman-region` | Postman data residency region for public API calls. One of: us or eu. | No | `us` |
+| `postman-region` | Postman data residency region for API, gateway, identity, and observability calls. One of: us or eu. | No | `us` |
 | `branch-strategy` | Branch-aware sync strategy. legacy (default) keeps branch-blind behavior; publish-gate restricts canonical writes to the canonical branch and skips on other branches; preview additionally maintains suffixed per-branch preview asset sets. | No | `legacy` |
 | `canonical-branch` | Explicit canonical branch (the sole writer of canonical assets). Defaults to the provider-resolved default branch. | No |  |
 | `channels` | Comma-separated channel map for long-lived promotion branches. | No |  |
