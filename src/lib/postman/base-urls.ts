@@ -28,6 +28,13 @@ export const POSTMAN_ENDPOINT_PROFILES: Record<PostmanStack, PostmanEndpointProf
   }
 };
 
+const EU_PROD_ENDPOINTS: Partial<PostmanEndpointProfile> = {
+  apiBaseUrl: 'https://api.eu.postman.com',
+  bifrostBaseUrl: 'https://bifrost-premium-https.gw.eu.postman.com',
+  iapubBaseUrl: 'https://iapub.eu.postman.co',
+  observabilityBaseUrl: 'https://api.observability.eu.postman.com'
+};
+
 export function parsePostmanRegion(value: string | undefined): PostmanRegion {
   const normalized = String(value || 'us').trim().toLowerCase();
   if (normalized === 'us' || normalized === 'eu') {
@@ -57,10 +64,7 @@ export function resolvePostmanEndpointProfile(
   }
   const profile = POSTMAN_ENDPOINT_PROFILES[stack];
   if (region === 'eu') {
-    return {
-      ...profile,
-      apiBaseUrl: 'https://api.eu.postman.com'
-    };
+    return { ...profile, ...EU_PROD_ENDPOINTS };
   }
   return profile;
 }
