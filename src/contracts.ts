@@ -93,7 +93,7 @@ export const insightsActionContract: ActionContract = {
       default: '10',
     },
     'postman-region': {
-      description: 'Postman data residency region for public API calls. One of: us or eu.',
+      description: 'Postman data residency region for API, gateway, identity, and observability calls. One of: us or eu.',
       required: false,
       default: 'us',
       allowedValues: ['us', 'eu'],
